@@ -8,6 +8,13 @@ updates:
       dev-dependencies:
         dependency-type: "development"
     open-pull-requests-limit: 10
+    ignore:
+      # pyqms imports pkg_resources, which setuptools 81 removed
+      - dependency-name: "setuptools"
+        versions: [">=81"]
+      # unimod_mapper (via chemical_composition) fails on pandas 3
+      - dependency-name: "pandas"
+        versions: [">=3"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
