@@ -2,7 +2,7 @@ pymzml[plot]==2.5.3
 psims==0.1.30
 pyqms==0.6.3
 scipy==1.12.0
-git+https://github.com/MKoesters/peptide_fragments.git@feature/add_fragment_method
+git+https://github.com/MKoesters/peptide_fragments.git@9d74222a43e22cda7b24f1f853a990dde5dffd68
 loguru==0.7.3
 intervaltree==3.1.0
 tqdm==4.67.1
