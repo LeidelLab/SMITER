@@ -1,4 +1,4 @@
-.PHONY: clean clean-test clean-pyc clean-build docs help
+.PHONY: clean clean-test clean-pyc clean-build docs help sync lint format test test-all coverage dist release install
 .DEFAULT_GOAL := help
 
 define BROWSER_PYSCRIPT
@@ -21,10 +21,10 @@ for line in sys.stdin:
 endef
 export PRINT_HELP_PYSCRIPT
 
-BROWSER := python -c "$$BROWSER_PYSCRIPT"
+BROWSER := python3 -c "$$BROWSER_PYSCRIPT"
 
 help:
-	@python -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
+	@python3 -c "$$PRINT_HELP_PYSCRIPT" < $(MAKEFILE_LIST)
 
 clean: clean-build clean-pyc clean-test ## remove all build, test, coverage and Python artifacts
 
@@ -42,44 +42,47 @@ clean-pyc: ## remove Python file artifacts
 	find . -name '__pycache__' -exec rm -fr {} +
 
 clean-test: ## remove test and coverage artifacts
-	rm -fr .tox/
 	rm -f .coverage
 	rm -fr htmlcov/
 	rm -fr .pytest_cache
 
-lint: ## check style with flake8
-	flake8 smiter tests
+sync: ## create/update .venv from uv.lock
+	uv sync --all-extras
+
+lint: ## check style with black and flake8
+	uv run black --check smiter
+	uv run flake8 smiter tests
+
+format: ## format code with black and isort
+	uv run isort smiter tests
+	uv run black smiter tests
 
 test: ## run tests quickly with the default Python
-	pytest
+	uv run pytest
 
-test-all: ## run tests on every Python version with tox
-	tox
+test-all: ## run tests on every supported Python version
+	for py in 3.11 3.12 3.13; do uv run --python $$py --isolated pytest || exit 1; done
 
 coverage: ## check code coverage quickly with the default Python
-	coverage run --source smiter -m pytest
-	coverage report -m
-	coverage html
+	uv run coverage run -m pytest
+	uv run coverage report -m
+	uv run coverage html
 	$(BROWSER) htmlcov/index.html
 
 docs: ## generate Sphinx HTML documentation, including API docs
 	rm -f docs/smiter.rst
 	rm -f docs/modules.rst
-	sphinx-apidoc -o docs/ smiter
+	uv run --group docs sphinx-apidoc -o docs/ smiter
 	$(MAKE) -C docs clean
-	$(MAKE) -C docs html
+	$(MAKE) -C docs html SPHINXBUILD="uv run --group docs sphinx-build"
 	$(BROWSER) docs/_build/html/index.html
 
-servedocs: docs ## compile the docs watching for changes
-	watchmedo shell-command -p '*.rst' -c '$(MAKE) -C docs html' -R -D .
-
-release: dist ## package and upload a release
-	twine upload dist/*
-
 dist: clean ## builds source and wheel package
-	python setup.py sdist
-	python setup.py bdist_wheel
+	uv build
 	ls -l dist
 
-install: clean ## install the package to the active Python's site-packages
-	python setup.py install
+release: dist ## package and upload a release (normally done by the release workflow)
+	uv publish
+
+install: clean ## install the package into .venv
+	uv sync

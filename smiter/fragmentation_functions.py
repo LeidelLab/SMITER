@@ -1,7 +1,7 @@
 """Callables for fragmenting molecules.
 
-Upon calling the callabe, a list/np.array of mz and intensities should be returned.
-Arguments should be passed via *args and **kwargs
+Upon calling the callable, a list/np.array of mz and intensities should be returned.
+Arguments should be passed via ``*args`` and ``**kwargs``.
 """
 
 from abc import ABC, abstractmethod
