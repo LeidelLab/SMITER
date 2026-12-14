@@ -73,7 +73,7 @@ default-groups = ["dev"]
 peptide-fragments = { git = "https://github.com/MKoesters/peptide_fragments.git", rev = "c044bcafc262cd9c0097abc37da1a8f0354f985a" }
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
