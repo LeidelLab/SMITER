@@ -15,7 +15,7 @@ Types of Contributions
 Report Bugs
 ~~~~~~~~~~~
 
-Report bugs at https://github.com/MKoesters/smiter/issues.
+Report bugs at https://github.com/LeidelLab/SMITER/issues.
 
 If you are reporting a bug, please include:
 
@@ -45,7 +45,7 @@ articles, and such.
 Submit Feedback
 ~~~~~~~~~~~~~~~
 
-The best way to send feedback is to file an issue at https://github.com/MKoesters/smiter/issues.
+The best way to send feedback is to file an issue at https://github.com/LeidelLab/SMITER/issues.
 
 If you are proposing a feature:
 
@@ -59,16 +59,17 @@ Get Started!
 
 Ready to contribute? Here's how to set up `smiter` for local development.
 
-1. Fork the `smiter` repo on GitHub.
+1. Fork the `SMITER` repo on GitHub.
 2. Clone your fork locally::
 
-    $ git clone git@github.com:your_name_here/smiter.git
+    $ git clone git@github.com:your_name_here/SMITER.git
 
-3. Install your local copy into a virtualenv. Assuming you have virtualenvwrapper installed, this is how you set up your fork for local development::
+3. Install `uv <https://docs.astral.sh/uv/>`_ and set up the development
+   environment. ``uv sync`` creates ``.venv`` with SMITER (editable), its
+   dependencies and the dev tools, at the versions pinned in ``uv.lock``::
 
-    $ mkvirtualenv smiter
-    $ cd smiter/
-    $ python setup.py develop
+    $ cd SMITER/
+    $ uv sync
 
 4. Create a branch for local development::
 
@@ -76,14 +77,18 @@ Ready to contribute? Here's how to set up `smiter` for local development.
 
    Now you can make your changes locally.
 
-5. When you're done making changes, check that your changes pass flake8 and the
-   tests, including testing other Python versions with tox::
+5. When you're done making changes, check that the tests pass and the code is
+   formatted, as CI does::
 
-    $ flake8 smiter tests
-    $ python setup.py test or pytest
-    $ tox
+    $ uv run pytest
+    $ uv run black --check smiter
 
-   To get flake8 and tox, just pip install them into your virtualenv.
+   To test another Python version, e.g. 3.13::
+
+    $ uv run --python 3.13 pytest
+
+   If you changed dependencies in ``pyproject.toml``, update the lockfile with
+   ``uv lock`` and commit ``uv.lock``.
 
 6. Commit your changes and push your branch to GitHub::
 
@@ -102,16 +107,16 @@ Before you submit a pull request, check that it meets these guidelines:
 2. If the pull request adds functionality, the docs should be updated. Put
    your new functionality into a function with a docstring, and add the
    feature to the list in README.rst.
-3. The pull request should work for Python 3.5, 3.6, 3.7 and 3.8, and for PyPy. Check
-   https://travis-ci.com/MKoesters/smiter/pull_requests
-   and make sure that the tests pass for all supported Python versions.
+3. The pull request should work for Python 3.11, 3.12 and 3.13. Check the
+   GitHub Actions results on the pull request and make sure that the tests
+   pass for all supported Python versions.
 
 Tips
 ----
 
 To run a subset of tests::
 
-$ pytest tests.test_smiter
+$ uv run pytest tests/test_synthetic_mzml.py
 
 
 Deploying
@@ -119,10 +124,12 @@ Deploying
 
 A reminder for the maintainers on how to deploy.
 Make sure all your changes are committed (including an entry in HISTORY.rst).
-Then run::
+Then bump the version in ``pyproject.toml`` (needs uv 0.7 or newer), commit and tag it::
 
-$ bump2version patch # possible: major / minor / patch
-$ git push
-$ git push --tags
+$ uv version --bump patch  # possible: major / minor / patch
+$ git commit -am "Release $(uv version --short)"
+$ git tag v$(uv version --short)
+$ git push && git push --tags
 
-Travis will then deploy to PyPI if tests pass.
+Pushing a ``v*`` tag runs the ``release`` workflow, which builds the sdist and
+wheel with ``uv build`` and publishes them to PyPI via trusted publishing.

@@ -2,15 +2,17 @@
 
 __author__ = """Manuel Kösters"""
 __email__ = "manuel.koesters@dcb.unibe.ch"
-__version__ = "0.1.0"
 
 import os
 import sys
 import tempfile
+from importlib.metadata import version as _version
 
 from loguru import logger
 
 import smiter.synthetic_mzml
+
+__version__ = _version("smiter")
 
 config = {
     "handlers": [
