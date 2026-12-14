@@ -128,7 +128,7 @@ Citation
 
 Please do not forget to cite SMITER:
 
-<ref>
+Kösters M, Leufken J, Leidel SA (2021). SMITER-A Python Library for the Simulation of LC-MS/MS Experiments. *Genes*, 12(3), 396. https://doi.org/10.3390/genes12030396
 
 
 Credits
