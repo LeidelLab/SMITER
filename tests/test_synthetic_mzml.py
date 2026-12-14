@@ -713,3 +713,29 @@ def test_write_mzml_unsigned_by_default(tmp_path):
     _inosine_mzml(tmp_path / "plain.mzML")
     assert not (tmp_path / "plain.provenance.json").exists()
     assert not (tmp_path / "plain.smiter_params.json").exists()
+
+
+def test_write_mzml_molecule_without_known_fragments(tmp_path):
+    """Molecules the fragmentor knows no fragments for get empty MS2 scans (#132)."""
+    peak_props = {
+        "L-Valine": {
+            "chemical_formula": "+C(5)H(11)N(1)O(2)",
+            "trivial_name": "L-Valine",
+            "charge": 1,
+            "scan_start_time": 0,
+            "peak_width": 10,
+            "peak_function": "gauss",
+            "peak_params": {"sigma": 2},
+            "peak_scaling_factor": 1e6,
+        }
+    }
+    mzml_path = write_mzml(
+        str(tmp_path / "valine.mzML"),
+        peak_props,
+        NucleosideFragmentor(),
+        GaussNoiseInjector(variance=0.0),
+        {"gradient_length": 15},
+    )
+    ms2 = [s for s in pymzml.run.Reader(mzml_path) if s.ms_level == 2]
+    assert len(ms2) > 0
+    assert all(len(s.mz) == 0 for s in ms2)
