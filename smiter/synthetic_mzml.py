@@ -150,6 +150,9 @@ def write_mzml(
             sidecar declaring it SMITER-simulated; see sign_mzml_with_mzprov().
     """
     # check params and raise Exception(s) if necessary
+    if sign_with_mzprov:
+        # fail before the (possibly hours-long) simulation, not after it
+        _import_mzprov_signer()
     logger.info("Start generating mzML")
     mzml_params = check_mzml_params(mzml_params)
     peak_properties = check_peak_properties(peak_properties)
@@ -193,8 +196,23 @@ def write_mzml(
     if sign_with_mzprov:
         if not isinstance(file, str):
             file.flush()
-        sign_mzml_with_mzprov(path, mzml_params, summary_path)
+        # molecule_summary.csv is shared by every mzML simulated into this
+        # folder; sign a per-mzML copy so the recorded hash stays checkable.
+        signed_summary_path = path.with_name(path.stem + ".molecule_summary.csv")
+        peak_properties_to_csv(peak_properties, signed_summary_path)
+        sign_mzml_with_mzprov(path, mzml_params, signed_summary_path)
     return filename
+
+
+def _import_mzprov_signer():
+    """Return mzprov's sign_mzml_output, or raise a helpful ImportError."""
+    try:
+        from mzprov import sign_mzml_output
+    except ImportError as e:
+        raise ImportError(
+            "sign_with_mzprov needs mzprov: pip install smiter[mzprov]"
+        ) from e
+    return sign_mzml_output
 
 
 def sign_mzml_with_mzprov(
@@ -218,12 +236,7 @@ def sign_mzml_with_mzprov(
     Returns:
         pathlib.Path: path of the provenance sidecar
     """
-    try:
-        from mzprov import sign_mzml_output
-    except ImportError as e:
-        raise ImportError(
-            "sign_with_mzprov needs mzprov: pip install smiter[mzprov]"
-        ) from e
+    sign_mzml_output = _import_mzprov_signer()
     mzml_path = pathlib.Path(mzml_path)
     summary_path = pathlib.Path(summary_path)
     config = {

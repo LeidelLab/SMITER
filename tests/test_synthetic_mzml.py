@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 from tempfile import NamedTemporaryFile
 
 import numpy as np
@@ -662,7 +663,7 @@ def test_write_mzml_signed_with_mzprov(tmp_path, monkeypatch):
 
     # The signed parameters record the ground truth's hash.
     params = json.loads((tmp_path / "inosine.smiter_params.json").read_text())
-    summary = (tmp_path / "molecule_summary.csv").read_bytes()
+    summary = (tmp_path / "inosine.molecule_summary.csv").read_bytes()
     assert params["molecule_summary_sha256"] == hashlib.sha256(summary).hexdigest()
 
     # Editing the signed copy of the parameters afterwards fails verification.
@@ -671,6 +672,27 @@ def test_write_mzml_signed_with_mzprov(tmp_path, monkeypatch):
     params["mzml_params"]["gradient_length"] = 60
     signed_copy.write_text(json.dumps(params))
     assert not mzprov.verify_sidecar(sidecar).overall_ok
+
+
+def test_signed_summary_survives_second_simulation(tmp_path, monkeypatch):
+    """A later simulation into the same folder leaves the signed ground truth intact."""
+    pytest.importorskip("mzprov")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+
+    _inosine_mzml(tmp_path / "a.mzML", sign_with_mzprov=True)
+    _inosine_mzml(tmp_path / "b.mzML")
+
+    params = json.loads((tmp_path / "a.smiter_params.json").read_text())
+    summary = (tmp_path / "a.molecule_summary.csv").read_bytes()
+    assert params["molecule_summary_sha256"] == hashlib.sha256(summary).hexdigest()
+
+
+def test_sign_without_mzprov_fails_before_simulating(tmp_path, monkeypatch):
+    """A missing mzprov is reported up front, before any scan is generated."""
+    monkeypatch.setitem(sys.modules, "mzprov", None)
+    with pytest.raises(ImportError, match="smiter\\[mzprov\\]"):
+        _inosine_mzml(tmp_path / "x.mzML", sign_with_mzprov=True)
+    assert not (tmp_path / "x.mzML").exists()
 
 
 def test_write_mzml_unsigned_by_default(tmp_path):
