@@ -1,5 +1,6 @@
 import hashlib
 import json
+import pathlib
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -637,7 +638,7 @@ def _inosine_mzml(path, **kwargs):
         }
     }
     return write_mzml(
-        str(path),
+        str(path) if isinstance(path, pathlib.Path) else path,
         peak_props,
         fragmentor,
         GaussNoiseInjector(variance=0.0),
@@ -672,6 +673,19 @@ def test_write_mzml_signed_with_mzprov(tmp_path, monkeypatch):
     params["mzml_params"]["gradient_length"] = 60
     signed_copy.write_text(json.dumps(params))
     assert not mzprov.verify_sidecar(sidecar).overall_ok
+
+
+def test_write_mzml_to_open_file_signed(tmp_path, monkeypatch):
+    """An open file handle stays open and is signed (psims >= 1.0 closes by default)."""
+    mzprov = pytest.importorskip("mzprov")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+
+    with NamedTemporaryFile("wb", suffix=".mzML", dir=tmp_path) as f:
+        mzml_path = _inosine_mzml(f, sign_with_mzprov=True)
+        assert not f.closed
+        assert pymzml.run.Reader(mzml_path).get_spectrum_count() == 1000
+        sidecar = pathlib.Path(mzml_path).with_suffix(".provenance.json")
+        assert mzprov.verify_sidecar(sidecar).overall_ok
 
 
 def test_signed_summary_survives_second_simulation(tmp_path, monkeypatch):
