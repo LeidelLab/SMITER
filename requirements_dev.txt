@@ -16,3 +16,5 @@ pydocstyle==6.3.0
 coverage==7.6.9
 matplotlib==3.9.4
 -r requirements.txt
+# pyqms and psims import pkg_resources, removed in setuptools 81
+setuptools<81

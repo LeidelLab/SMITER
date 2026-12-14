@@ -4,6 +4,7 @@
 Attributes:
     distributions (dict): mapping distribution name to distribution function
 """
+
 import math
 from typing import Callable, Dict
 
