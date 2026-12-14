@@ -519,6 +519,8 @@ def generate_scans(
                     de_stats[mol]["frag_events"] += 1
                     de_stats[mol]["frag_spec_ids"].append(spec_id)
                     peaks = fragmentor.fragment(all_mols_in_mz_and_rt_window)
+                    # no known fragments gives np.array([]), shape (0,); see #132
+                    peaks = np.asarray(peaks, dtype=float).reshape(-1, 2)
                     frag_mz = peaks[:, 0]
                     frag_i = peaks[:, 1]
                     ms2_scan = Scan(
