@@ -25,15 +25,15 @@ test_requirements = [
 setup(
     author="Manuel Kösters",
     author_email="manuel.koesters@dcb.unibe.ch",
-    python_requires=">=3.7",
+    python_requires=">=3.11",
     classifiers=[
         "Development Status :: 2 - Pre-Alpha",
         "Intended Audience :: Developers",
         "License :: OSI Approved :: MIT License",
         "Natural Language :: English",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
     ],
     description="Library to create synthetic mzMLs file based on chemical formulas",
     entry_points={

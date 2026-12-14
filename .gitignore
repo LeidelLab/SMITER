@@ -133,3 +133,9 @@ dmypy.json
 example_scripts/*.mzML
 example_scripts/*.html
 example_scripts/*.png
+
+# local simulation output and backup files in the repo root
+/*.mzML
+/molecule_summary.csv
+/out.csv
+*.bck

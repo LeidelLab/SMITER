@@ -652,7 +652,10 @@ def write_scans(
         ms2_scan_list.append(len(s[1]))
     logger.info("Write {0} MS1 and {1} MS2 scans".format(ms1_scans, ms2_scans))
     id_format_str = "controllerType=0 controllerNumber=1 scan={i}"
-    with MzMLWriter(file) as writer:
+    # psims >= 1.0 closes any file object it is given; keep the caller's open
+    # (a NamedTemporaryFile would be deleted), but let psims close paths it opened.
+    close = None if isinstance(file, str) else False
+    with MzMLWriter(file, close=close) as writer:
         # Add default controlled vocabularies
         writer.controlled_vocabularies()
         writer.format()
@@ -681,7 +684,7 @@ def write_scans(
                             {"ms level": 1},
                             {
                                 "scan start time": scan.retention_time,
-                                "unit_name": "seconds",
+                                "unit_name": "second",
                             },
                             {"total ion current": spec_tic},
                             {"base peak m/z": mz_at_max_i, "unitName": "m/z"},
@@ -704,7 +707,7 @@ def write_scans(
                                 {"ms level": 2},
                                 {
                                     "scan start time": prod.retention_time,
-                                    "unit_name": "seconds",
+                                    "unit_name": "second",
                                 },
                                 {"total ion current": sum(prod.i)},
                             ],
@@ -724,6 +727,9 @@ def write_scans(
                     id="TIC",
                     chromatogram_type="total ion current",
                 )
+    if close is False:
+        # psims >= 1.0 leaves the data in the caller's buffer
+        file.flush()
     t1 = time.time()
     logger.info(f"Writing mzML took {(t1-t0)/60:.2f} minutes")
     return

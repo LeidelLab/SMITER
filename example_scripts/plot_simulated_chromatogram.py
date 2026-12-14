@@ -22,8 +22,9 @@ def main():
             "peak_params": {"sigma": 3},
             "peak_scaling_factor": 1e6,
         },
-        "+C(9)H(12)N(2)O(6)": {
+        "pseudouridine": {
             "trivial_name": "pseudouridine",
+            "chemical_formula": "+C(9)H(12)N(2)O(6)",
             "charge": 2,
             "scan_start_time": 30,
             "peak_width": 30,  # seconds
@@ -31,8 +32,9 @@ def main():
             "peak_scaling_factor": 2e6,
             "peak_params": {"sigma": 3},
         },
-        "+C(10)H(13)N(5)O(7)": {
+        "spiroiminodihydantoin": {
             "trivial_name": "spiroiminodihydantoin",
+            "chemical_formula": "+C(10)H(13)N(5)O(7)",
             "charge": 2,
             "scan_start_time": 60,
             "peak_width": 30,  # seconds
