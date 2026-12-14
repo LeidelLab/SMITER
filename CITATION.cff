@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use SMITER, please cite the following article."
+title: SMITER
+authors:
+  - family-names: Kösters
+    given-names: Manuel
+  - family-names: Leufken
+    given-names: Johannes
+  - family-names: Leidel
+    given-names: Sebastian A.
+
+preferred-citation:
+  type: article
+  title: "SMITER—A Python Library for the Simulation of LC-MS/MS Experiments"
+  authors:
+    - family-names: Kösters
+      given-names: Manuel
+    - family-names: Leufken
+      given-names: Johannes
+    - family-names: Leidel
+      given-names: Sebastian A.
+  journal: Genes
+  year: 2021
+  volume: 12
+  issue: 3
+  article-number: '396'
+  doi: 10.3390/genes12030396
