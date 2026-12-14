@@ -15,6 +15,7 @@ def main():
     peak_props = {
         "ELVISLIVES": {
             "trivial_name": "ELVISLIVES",
+            "chemical_formula": "ELVISLIVES",
             "charge": 2,
             "scan_start_time": 0,
             "peak_width": 30,  # seconds
@@ -24,6 +25,7 @@ def main():
         "ELVISLIVSE": {
             "charge": 2,
             "trivial_name": "ELVISLIVSE",
+            "chemical_formula": "ELVISLIVSE",
             "scan_start_time": 15,
             "peak_width": 30,  # seconds
             "peak_function": "gauss",

@@ -21,15 +21,20 @@ def main():
         "ms_rt_diff": 0.001,  # in minutes
     }
 
+    # write_mzml() does this itself; generate_scans() needs the defaults filled in
+    mzml_params = smiter.lib.check_mzml_params(mzml_params)
+    peak_props = smiter.lib.check_peak_properties(peak_props)
+
     noise_injector = smiter.noise_functions.JamssNoiseInjector()
     fragmentor = smiter.fragmentation_functions.NucleosideFragmentor()
 
-    interval_tree = smiter.synthetic_mzml.genereate_interval_tree(peak_props)
+    interval_tree = smiter.synthetic_mzml.generate_interval_tree(peak_props)
     trivial_names = {
         val["chemical_formula"]: key for key, val in peak_props.items()
     }
+    charges = {val["charge"] for val in peak_props.values()}
     isotopologue_lib = smiter.synthetic_mzml.generate_molecule_isotopologue_lib(
-        peak_props, trivial_names=trivial_names
+        peak_props, trivial_names=trivial_names, charges=charges
     )
 
     fig, (ax1, ax2) = plt.subplots(1, 2)
@@ -66,7 +71,9 @@ def main():
     ax2.set_title("Without noise")
     plt.show()
 
-    for s, _ in scans_noise:
+    # show the 5 most intense spectra (around the peak apex)
+    apex_scans = sorted(scans_noise, key=lambda scan: sum(scan[0].i), reverse=True)
+    for s, _ in apex_scans[:5]:
         plt.title(f'Spectrum {s.id}')
         plt.bar(s.mz, s.i)
         plt.show()

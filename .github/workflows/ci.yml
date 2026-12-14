@@ -58,6 +58,9 @@ jobs:
           uv run python plot_simulated_chromatogram.py
           uv run python write_simulated_mzML.py
           uv run python complex_mix_simulation.py ../example_data/example_molecules.csv complex.mzML
+          uv run python write_peptides.py
+          uv run python inspect_simulated_peak.py
+          uv run python simulate_fasta.py ../example_data/example_proteins.fasta proteins.mzML --gradient-length 2
 
   docs:
     runs-on: ubuntu-latest
